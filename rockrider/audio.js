@@ -4,7 +4,7 @@ const Snd=(()=>{
 let ac,master,mus,sfx,noise,p25,p12,echo,timer,step=0,next=0,track=null,on=true,user=null,userSrc=null,useUser=false;
 const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const midi=s=>{const m=/^([A-G])(#?)(\d)$/.exec(s);return N[m[1]]+(m[2]?1:0)+12*(+m[3]+1)};
-const hz=m=>440*2**((m-69)/12);
+const hz=m=>440*2**((m-68)/12); // one semitone up, so all sounds match the theme's key
 const parse=s=>{const t=s.trim().split(/[\s|]+/),o=[];t.forEach((k,i)=>{if(k==='.'||k==='-')return o.push(null);let d=1;while(t[i+d]==='-')d++;o.push([midi(k),d])});return o};
 const A=parse(`A4 - D5 - E5 D5 - A4 | B4 - - D5 B4 - G4 - | F#4 - B4 - D5 - C#5 B4 | C#5 - - - A4 - - . |
 A4 - D5 - F#5 E5 - D5 | B4 - D5 - G5 - F#5 - | E5 D5 - B4 - D5 - E5 | E5 - - - C#5 - A4 .`);
@@ -49,9 +49,9 @@ function tick(){
    if(i===4||i===12){hit(t,.11,.2,1500,mus,'bandpass');hit(t+.012,.08,.14,2200,mus)}
    if(i%2===0)hit(t,i%4===2?.05:.025,.05,7000,mus)}
   step++;next+=q}}
-/* The Rock Rider theme: 60 bars at 140 BPM. music.mp3 has .1 s of overlap at each end so it loops without a gap.
+/* The Rock Rider theme: 64 bars at 123 BPM. music.mp3 has .1 s of overlap at each end so it loops without a gap.
    Any other mp3 simply loops whole. If it cannot load, the built-in chip tune plays instead. */
-const LOOP=60*4*60/140;
+const LOOP=64*4*60/123;
 let waiting=true;const file=fetch('music.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>null);
 async function song(){const b=await file;if(b)try{user=await new Promise((ok,no)=>ac.decodeAudioData(b,ok,no));useUser=true}catch(e){}waiting=false;startUser();window.dispatchEvent(new Event('song'))}
 function startUser(){if(userSrc){try{userSrc.stop()}catch(e){}userSrc=null}if(!ac||!user||!useUser)return;userSrc=ac.createBufferSource();userSrc.buffer=user;userSrc.loop=true;const own=Math.abs(user.duration-LOOP-.2)<.15;if(own){userSrc.loopStart=.1;userSrc.loopEnd=.1+LOOP}const g=ac.createGain();g.gain.value=1.1;userSrc.connect(g);g.connect(mus);userSrc.start(0,own?.1:0)}
