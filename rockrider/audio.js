@@ -49,10 +49,12 @@ function tick(){
    if(i===4||i===12){hit(t,.11,.2,1500,mus,'bandpass');hit(t+.012,.08,.14,2200,mus)}
    if(i%2===0)hit(t,i%4===2?.05:.025,.05,7000,mus)}
   step++;next+=q}}
-/* The recorded song, already crunched to 5 bits. If it cannot load, the chip tune plays instead. */
+/* The Rock Rider theme: 60 bars at 140 BPM. music.mp3 has .1 s of overlap at each end so it loops without a gap.
+   Any other mp3 simply loops whole. If it cannot load, the built-in chip tune plays instead. */
+const LOOP=60*4*60/140;
 let waiting=true;const file=fetch('music.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>null);
 async function song(){const b=await file;if(b)try{user=await new Promise((ok,no)=>ac.decodeAudioData(b,ok,no));useUser=true}catch(e){}waiting=false;startUser();window.dispatchEvent(new Event('song'))}
-function startUser(){if(userSrc){try{userSrc.stop()}catch(e){}userSrc=null}if(!ac||!user||!useUser)return;userSrc=ac.createBufferSource();userSrc.buffer=user;userSrc.loop=true;const g=ac.createGain();g.gain.value=1.1;userSrc.connect(g);g.connect(mus);userSrc.start()}
+function startUser(){if(userSrc){try{userSrc.stop()}catch(e){}userSrc=null}if(!ac||!user||!useUser)return;userSrc=ac.createBufferSource();userSrc.buffer=user;userSrc.loop=true;const own=Math.abs(user.duration-LOOP-.2)<.15;if(own){userSrc.loopStart=.1;userSrc.loopEnd=.1+LOOP}const g=ac.createGain();g.gain.value=1.1;userSrc.connect(g);g.connect(mus);userSrc.start(0,own?.1:0)}
 const fx={
  jump:t=>tone(t,74,.16,.22,'sq',sfx,{from:58,slide:.14}),
  star:t=>{tone(t,83,.05,.2,p25,sfx);tone(t+.05,90,.14,.2,p25,sfx)},

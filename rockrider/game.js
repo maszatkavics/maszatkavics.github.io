@@ -381,8 +381,8 @@ addEventListener('mouseup',()=>{if(keys.l||keys.r||keys.a||keys.b){keys.l=keys.r
 function show(i){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===i))}
 const home=()=>{mode='title';stage.classList.remove('play');set(0,0,0,0);Snd.play('title');Snd.duck(false);show('title')};
 function pause(){if(mode!=='play')return;mode='pause';set(0,0,0,0);Snd.duck(true);labels();show('paused')}
-function labels(){const s='SOUND: '+(Snd.on?'ON':'OFF');$('pM').textContent=s;$('muM').textContent=s;$('muS').style.display=Snd.has?'':'none';$('muS').textContent=Snd.mine?'CHIPTUNE':"DAD'S WOLVES";
- $('muT').textContent=Snd.mine?"NOW PLAYING: WOLVES, PLAYED BY DAD, IN 8-BIT.":'NOW PLAYING: THE ROCK RIDER CHIPTUNE.'}
+function labels(){const s='SOUND: '+(Snd.on?'ON':'OFF');$('pM').textContent=s;$('muM').textContent=s;$('muS').style.display=Snd.has?'':'none';$('muS').textContent=Snd.mine?'CHIPTUNE':'ROCK RIDER THEME';
+ $('muT').textContent=Snd.mine?'NOW PLAYING: ROCK RIDER THEME. VOCALS: AMBRUS.':'NOW PLAYING: THE ROCK RIDER CHIPTUNE.'}
 const on=(i,f)=>$(i).addEventListener('click',()=>{Snd.init();Snd.fx('tap');f()});
 on('go',()=>start(Math.min(save.open-1,2)));
 on('bLv',()=>{$('lvs').innerHTML=TH.map((t,i)=>`<button class="lv" data-l="${i}" ${i<save.open?'':'disabled'}><b>${i+1}</b><span>${i<save.open?t.name:'LOCKED'}</span><small>${[0,1,2].filter(k=>save.pieces.includes(i*3+k)).length}/3 PIECES</small></button>`).join('');show('levels')});
